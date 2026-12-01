@@ -108,9 +108,32 @@ class Space_Idle:
         # constructor, once
         self.bar_font = pygame.font.SysFont(None, 44)
 
-    
+        self.total_clicks = 0
+        self.total_earned = 0
+        self.upgrades_bought = 0
+        self.time_played = 0
+
+        self.stat_font = pygame.font.SysFont(None, 64)
+
+        self.stat_cells = []
+
+        self.confirm_reset = False
+        self.reset_rect = pygame.Rect(40, 200, 400, 80)
+        self.yes_rect = pygame.Rect(40, 320, 190, 80)
+        self.no_rect = pygame.Rect(250, 320, 190, 80)
+
+        cx = sidebar.x // 2
+        self.save_rect = pygame.Rect(cx - 150, 510, 300, 50)
+        self.logout_rect = pygame.Rect(cx - 150, 580, 300, 50)
+        self.account_msg = ""
+        self.account_msg_timer = 0
+
+        for i in range(6):
+            row, col = divmod(i, 3)
+            self.stat_cells.append(pygame.Rect(40 + col * 375, 200 + row * 200, 350, 170))
 
         self.milestone_cells = []
+
         for row in range(7):
             for col in range(2):
                 self.milestone_cells.append(pygame.Rect(40 + col * 560, 170 + row * 92, 530, 80))
@@ -142,12 +165,21 @@ class Space_Idle:
         if self.curency >= cost:
             self.curency -= cost
             up["level"] += 1
+            self.upgrades_bought += 1
             for m in MILESTONES:
                 if up["level"] == m["level"]:
                     self.notice = f"{up['name']}: x{m['reward']} milestone!"
                     self.notice_timer = 3
 
-
+    def reset_progress(self):
+        self.curency = 0
+        for up in self.upgrades:
+            up["level"] = 0
+            self.total_clicks = 0
+            self.total_earned = 0
+            self.upgrades_bought = 0
+            self.time_played = 0
+            self.notice_timer = 0
 
     def Run(self, IsGameRunning):
         self.isGameOn = IsGameRunning
@@ -164,6 +196,8 @@ class Space_Idle:
                         # Check if the click is inside the circle
                         if math.hypot(mx - center[0], my - center[1]) <= radius and self.tabvalue == 0:
                              self.curency += self.currency_per_click
+                             self.total_clicks += 1
+                             self.total_earned += self.currency_per_click
             
                         elif tab1_rect.collidepoint(event.pos):
                             self.tabvalue = 0
@@ -187,6 +221,22 @@ class Space_Idle:
                             for i, rect in enumerate(self.cards[:len(self.upgrades)]):
                                 if rect.collidepoint(event.pos):
                                     self.try_buy(i)
+
+                        elif self.tabvalue == 4:
+                            if not self.confirm_reset:
+                                if self.reset_rect.collidepoint(event.pos):
+                                    self.confirm_reset = True
+                            else:
+                                if self.yes_rect.collidepoint(event.pos):
+                                    self.reset_progress()
+                                    self.confirm_reset = False
+                                elif self.no_rect.collidepoint(event.pos):
+                                    self.confirm_reset = False
+
+                        elif self.tabvalue == 3:
+                            if self.save_rect.collidepoint(event.pos) or self.logout_rect.collidepoint(event.pos):
+                                self.account_msg = "Saving and login are work in progress"
+                                self.account_msg_timer = 3
                             
                     # Update the game state based on the current tab
         
@@ -237,9 +287,37 @@ class Space_Idle:
         
                 screen.fill((10, 10, 30))
         
-                # Draw the settings text
-                account_text = font.render("Account", True, (255, 255, 255))
-                screen.blit(account_text, (400 - account_text.get_width() // 2, 100))
+                cx = sidebar.x // 2
+                title = font.render("My Account", True, (255, 255, 255))
+                screen.blit(title, title.get_rect(center=(cx, 100)))
+
+                panel = pygame.Rect(cx - 220, 160, 440, 300)
+                pygame.draw.rect(screen, (30, 35, 80), panel, border_radius=12)
+
+                details = [
+                    "Player: Guest",
+                    f"Currency: {int(self.curency)}",
+                    f"Per second: {self.idle_rate:.1f}",
+                    f"Per click: {self.currency_per_click}",
+                ]
+            
+                for i, line in enumerate(details):
+                    label = self.card_font.render(line, True, (255, 255, 255))
+                    screen.blit(label, (panel.x + 40, panel.y + 50 + i * 55))
+
+                for rect, text in ((self.save_rect, "Save Progress"), (self.logout_rect, "Log Out")):
+                    pygame.draw.rect(screen, (70, 70, 200), rect, border_radius=8)
+                    label = self.card_font.render(text, True, (255, 255, 255))
+                    screen.blit(label, label.get_rect(center=rect.center))
+
+                if self.account_msg_timer > 0:
+                    msg = self.card_font.render(self.account_msg, True, (230, 180, 60))
+                    screen.blit(msg, msg.get_rect(center=(cx, 660)))
+
+                    banner = pygame.Rect(cx - 400, 710, 800, 50)
+                    pygame.draw.rect(screen, (90, 70, 20), banner, border_radius=8)
+                    note = self.card_font.render("Work in progress: accounts are not part of this demo", True, (255, 230, 150))
+                    screen.blit(note, note.get_rect(center=banner.center))
                     
             elif self.tabvalue == 4:
         
@@ -248,6 +326,20 @@ class Space_Idle:
                     # Draw the settings text
                 setting_text = font.render("Settings", True, (255, 255, 255))
                 screen.blit(setting_text, (400 - setting_text.get_width() // 2, 100))           
+
+                if not self.confirm_reset:
+                    pygame.draw.rect(screen, (30, 35, 80), self.reset_rect, border_radius=10)
+                    pygame.draw.rect(screen, (90, 100, 200), self.reset_rect, width=2, border_radius=10)
+                    label = self.card_font.render("Reset progress", True, (255, 255, 255))
+                    screen.blit(label, label.get_rect(center=self.reset_rect.center))
+                else:
+                    ask = self.card_font.render("Are you sure? This can't be undone.", True, (255, 255, 255))
+                    screen.blit(ask, (40, 250))
+                    for rect, text in ((self.yes_rect, "Yes, reset"), (self.no_rect, "Cancel")):
+                        pygame.draw.rect(screen, (30, 35, 80), rect, border_radius=10)
+                        pygame.draw.rect(screen, (90, 100, 200), rect, width=2, border_radius=10)
+                        label = self.card_font.render(text, True, (255, 255, 255))
+                        screen.blit(label, label.get_rect(center=rect.center))
         
             elif self.tabvalue == 5:
         
@@ -256,6 +348,30 @@ class Space_Idle:
                 # Draw the settings text
                 Statiscs_text = font.render("Statistics", True, (255, 255, 255))
                 screen.blit(Statiscs_text, (400 - Statiscs_text.get_width() // 2, 100))  
+
+                mins, secs = divmod(int(self.time_played), 60)
+
+                stats = [
+                ("Total clicks", self.total_clicks),
+                ("Total earned", int(self.total_earned)),
+                ("Upgrades bought", self.upgrades_bought),
+                ("Per second", f"{self.idle_rate:.1f}"),
+                ("Per click", self.currency_per_click),
+                ("Time played", f"{mins}m {secs}s"),
+                ]
+
+                for rect, (label, value) in zip(self.stat_cells, stats):
+                    pygame.draw.rect(screen, (30, 35, 80), rect, border_radius=10)
+                    pygame.draw.rect(screen, (90, 100, 200), rect, width=2, border_radius=10)
+                    name = self.card_font.render(label, True, (150, 158, 180))
+                    screen.blit(name, name.get_rect(midtop=(rect.centerx, rect.y + 20)))
+                    number = self.stat_font.render(str(value), True, (255, 255, 255))
+                    screen.blit(number, number.get_rect(center=(rect.centerx, rect.centery + 20)))
+
+
+
+            if self.account_msg_timer > 0:
+                self.account_msg_timer -= dt
 
         
             pygame.draw.rect(screen, (0, 0, 139), sidebar)
@@ -294,6 +410,9 @@ class Space_Idle:
             dt = clock.tick(60) / 1000
             self.idle_rate = total_production(self.upgrades)
             self.curency += self.idle_rate * dt
+
+            self.total_earned += self.idle_rate * dt
+            self.time_played += dt
 
 
              # Update the display and tick the clock
