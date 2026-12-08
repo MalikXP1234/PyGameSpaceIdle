@@ -13,7 +13,7 @@ class Setting_Page:
 
     def draw_page(self, screen, game):
 
-        screen.fill((10, 10, 30))
+     
                 
         # Draw the settings text
         setting_text = self.title_font.render("Settings", True, (255, 255, 255))

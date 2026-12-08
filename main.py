@@ -1,19 +1,19 @@
-from cmath import rect
+
 import math
-from tkinter.filedialog import test
-from turtle import up
 import pygame
-import auth
+
 from auth import run_login, load_progress
-from account import account_page
 
 from pages.statistics import statistics_Page
 from pages.player import Player_Page
 from pages.shop import Shop_Page
 from pages.setting import Setting_Page
-from pages.fun import fun_Page
+from pages.fun import Facts_Page
 from pages.account import Account_Page
 from pages.milestone import Milestone_Page
+
+
+
 
 
 # Initialize Pygame and set up the window
@@ -30,24 +30,11 @@ font = pygame.font.SysFont(None, 64)
 #    raise SystemExit
 #pygame.display.set_caption(f"Space Idle - {username}")
 
-
-# Initialize game variables
-score = 0
-center = (570, 510)
-radius = 150
-currency_per_click = 1
-upgrade_idle_cost = 10
-level = 1
-idle_rate = 0
-
 WIDTH, HEIGHT = 1600, 1000
-
 SIDEBAR_W, BOTTOM_H = 430, 170
 
 sidebar = pygame.Rect(WIDTH - SIDEBAR_W, 0, SIDEBAR_W, HEIGHT)
 bottom_bar = pygame.Rect(0, HEIGHT - BOTTOM_H, sidebar.x, BOTTOM_H)
-
-
 
 # Used to create the buttons for updates and tabs
 upgrade_rect = pygame.Rect(50, 450, 200, 60)
@@ -61,9 +48,6 @@ tab4_rect = pygame.Rect(1210, 400, 330, 60)
 tab5_rect = pygame.Rect(1210, 500, 330, 60)
 tab6_rect = pygame.Rect(1210, 600, 330, 60)
 tab7_rect = pygame.Rect(1210, 700, 330, 60)
-
-upgrade1_rect = pygame.Rect(50, 200, 40, 60)
-upgrade2_rect = pygame.Rect(50, 300, 40, 60)
 
 MILESTONES =  [
     {"level": 10, "reward": 1.5},    # placeholders, confirm with the team
@@ -100,6 +84,11 @@ class Space_Idle:
         self.upgrade_function = upgrade_cost
         self.upgrade_idle_cost = 10
 
+        self.total_clicks = 0
+        self.total_earned = 0
+        self.upgrades_bought = 0
+        self.time_played = 0
+
         self.idle_rate = 0
 
         self.cards = []
@@ -108,17 +97,10 @@ class Space_Idle:
         self.notice = ""
         self.notice_timer = 0
 
-        # constructor, once
-        self.bar_font = pygame.font.SysFont(None, 44)
-
-        self.total_clicks = 0
-        self.total_earned = 0
-        self.upgrades_bought = 0
-        self.time_played = 0
-
         self.milestones = MILESTONES
 
         self.stat_font = pygame.font.SysFont(None, 64)
+        self.small_font = pygame.font.SysFont(None, 32)
 
         self.Player_Page = Player_Page()
         self.stats_page = statistics_Page()
@@ -126,6 +108,10 @@ class Space_Idle:
         self.Setting_Page = Setting_Page()
         self.account_page = Account_Page()
         self.shop_page = Shop_Page()
+        self.fun_page = Facts_Page()
+
+        bg = pygame.image.load("assets/background.jpg").convert()
+        self.bg = pygame.transform.smoothscale(bg, (WIDTH, HEIGHT))
 
         self.upgrades = [
     {"name": "Coal Mining",   "base_cost": 10,  "production": 1,  "level": 0},
@@ -137,6 +123,20 @@ class Space_Idle:
     {"name": "Testing Factory",    "base_cost": 15000, "production": 400, "level": 0},  
 
 ]
+
+        self.planets = [
+    {"name": "Earth",      "unlocked": True,  "need": ""},
+    {"name": "Mars",       "unlocked": False, "need": "Placeholder: reach Gold Mining Lv 10"},
+    {"name": "Europa",     "unlocked": False, "need": "Placeholder: unlock Mars first"},
+    {"name": "Nova Prime", "unlocked": False, "need": "Placeholder: unlock Europa first"},
+                ]    
+
+        self.planet_rects = [
+            pygame.Rect(320 + i * 145, bottom_bar.y + 35, 130, 100) for i in range(4)
+            ]
+        
+        self.planet_msg = ""
+        self.planet_msg_timer = 0
 
     def try_buy(self, index):
         up = self.upgrades[index]
@@ -164,6 +164,9 @@ class Space_Idle:
         self.isGameOn = IsGameRunning
 
         while self.isGameOn:
+
+            screen.blit(self.bg, (0, 0))
+
             for event in pygame.event.get():
 
                 if event.type == pygame.QUIT:
@@ -171,13 +174,7 @@ class Space_Idle:
 
                 if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                         
-                        mx, my = event.pos
-                        # Check if the click is inside the circle
-                        if math.hypot(mx - center[0], my - center[1]) <= radius and self.tabvalue == 0:
-
-                            self.Player_Page.handle_click(event.pos, self)
-            
-                        elif tab1_rect.collidepoint(event.pos):
+                        if tab1_rect.collidepoint(event.pos):
                             self.tabvalue = 0
             
                         elif tab2_rect.collidepoint(event.pos):
@@ -195,6 +192,19 @@ class Space_Idle:
                         elif tab6_rect.collidepoint(event.pos):
                             self.tabvalue = 5 
 
+                        elif tab7_rect.collidepoint(event.pos):
+                            self.tabvalue = 6
+
+                        elif any(r.collidepoint(event.pos) for r in self.planet_rects):
+                            for p, r in zip(self.planets, self.planet_rects):
+                                if r.collidepoint(event.pos) and not p["unlocked"]:
+                                    self.planet_msg = p["need"]
+                                    self.planet_msg_timer = 3
+
+                        if self.tabvalue == 0:
+                        
+                            self.Player_Page.handle_click(event.pos, self)
+
                         elif self.tabvalue == 1:
 
                             self.shop_page.handle_click(event.pos, self)
@@ -205,14 +215,16 @@ class Space_Idle:
 
                         elif self.tabvalue == 3:
                             self.account_page.handle_click(event.pos, self)
+
+                        elif self.tabvalue == 6:
+                            self.fun_page.handle_click(event.pos, self)
                             
                     # Update the game state based on the current tab
-        
+
             if self.tabvalue == 0:
                     
                 self.Player_Page.draw_page(screen, self)
 
-        
             elif self.tabvalue == 1:
                 
                 self.shop_page.draw_page(screen, self)
@@ -233,44 +245,60 @@ class Space_Idle:
         
                 self.stats_page.draw_page(screen, self)
 
+            elif self.tabvalue == 6:
+
+                self.fun_page.draw_page(screen, self)
+
             self.account_page.update(clock.get_time() / 1000, self)
 
-            pygame.draw.rect(screen, (0, 0, 139), sidebar)
-            pygame.draw.rect(screen, (0, 0, 139), bottom_bar)
+            pygame.draw.rect(screen, (12, 16, 38), sidebar)
+            pygame.draw.rect(screen, (12, 16, 38), bottom_bar)
+        
+            for p, r in zip(self.planets, self.planet_rects):
+                fill = (60, 70, 160) if p["unlocked"] else (20, 22, 60)
+                pygame.draw.rect(screen, fill, r, border_radius=10)
+                pygame.draw.rect(screen, (90, 100, 200), r, width=2, border_radius=10)
+                colour = (255, 255, 255) if p["unlocked"] else (150, 158, 180)
+                label = self.small_font.render(p["name"], True, colour)
+                screen.blit(label, label.get_rect(center=r.center))
 
-             # drawing, after you draw the bottom bar rect
-            rate = self.bar_font.render(f"Per second: {self.idle_rate:.1f}", True, (255, 255, 255))
-            screen.blit(rate, rate.get_rect(midleft=(bottom_bar.x + 40, bottom_bar.centery)))   
+            if self.planet_msg_timer > 0:
+                msg = self.small_font.render(self.planet_msg, True, (230, 180, 60))
+                screen.blit(msg, msg.get_rect(midbottom=(sidebar.x // 2, bottom_bar.y - 10)))
 
+           
+            
             #Draw the tabs
-            pygame.draw.rect(screen, (70, 70, 200), tab1_rect)
-            tab1_text = font.render("Player", True, (255, 255, 255))
+            pygame.draw.rect(screen, (30, 40, 90), tab1_rect)
+            tab1_text = font.render("Player", True, (235, 240, 255))
             screen.blit(tab1_text, (tab1_rect.x + 10, tab1_rect.y + 10))
 
-            pygame.draw.rect(screen, (70, 70, 200), tab2_rect)
-            tab2_text = font.render("Shop", True, (255, 255, 255))
+            pygame.draw.rect(screen, (30, 40, 90), tab2_rect)
+            tab2_text = font.render("Shop", True, (235, 240, 255))
             screen.blit(tab2_text, (tab2_rect.x + 10, tab2_rect.y + 10))
 
-            pygame.draw.rect(screen, (70, 70, 200), tab3_rect)
-            tab3_text = font.render("Milestones", True, (255, 255, 255))
+            pygame.draw.rect(screen, (30, 40, 90), tab3_rect)
+            tab3_text = font.render("Milestones", True, (235, 240, 255))
             screen.blit(tab3_text, (tab3_rect.x + 10, tab3_rect.y + 10))
 
-            pygame.draw.rect(screen, (70, 70, 200), tab4_rect)
-            tab1_text = font.render("Account", True, (255, 255, 255))
+            pygame.draw.rect(screen, (30, 40, 90), tab4_rect)
+            tab1_text = font.render("Account", True, (235, 240, 255))
             screen.blit(tab1_text, (tab4_rect.x + 10, tab4_rect.y + 10))
 
-            pygame.draw.rect(screen, (70, 70, 200), tab5_rect)
-            tab2_text = font.render("Setting", True, (255, 255, 255))
+            pygame.draw.rect(screen, (30, 40, 90), tab5_rect)
+            tab2_text = font.render("Setting", True, (235, 240, 255))
             screen.blit(tab2_text, (tab5_rect.x + 10, tab5_rect.y + 10))
 
-            pygame.draw.rect(screen, (70, 70, 200), tab6_rect)
-            tab3_text = font.render("Statistics", True, (255, 255, 255))
+            pygame.draw.rect(screen, (30, 40, 90), tab6_rect)
+            tab3_text = font.render("Statistics", True, (235, 240, 255))
             screen.blit(tab3_text, (tab6_rect.x + 10, tab6_rect.y + 10))
 
-            pygame.draw.rect(screen, (70, 70, 200), tab7_rect)
-            tab3_text = font.render("Fun Facts!", True, (255, 255, 255))
+            pygame.draw.rect(screen, (30, 40, 90), tab7_rect)
+            tab3_text = font.render("Fun Facts!", True, (235, 240, 255))
             screen.blit(tab3_text, (tab7_rect.x + 10, tab7_rect.y + 10))
 
+            if self.planet_msg_timer > 0:
+                self.planet_msg_timer -= dt
 
             dt = clock.tick(60) / 1000
             self.idle_rate = total_production(self.upgrades)
@@ -278,8 +306,7 @@ class Space_Idle:
 
             self.total_earned += self.idle_rate * dt
             self.time_played += dt
-
-
+            
              # Update the display and tick the clock
             clock.tick(60)
             pygame.display.flip()

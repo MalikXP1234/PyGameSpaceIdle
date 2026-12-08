@@ -1,6 +1,4 @@
-
 import pygame
-
 
 class Account_Page:
     def __init__(self):
@@ -18,8 +16,6 @@ class Account_Page:
 
     def draw_page(self, screen, game):
 
-        screen.fill((10, 10, 30))
-        
         account_text = self.title_font.render("Milestones", True, (255, 255, 255))
         screen.blit(account_text, account_text.get_rect(center=(self.cx, 100)))
 

@@ -1,5 +1,6 @@
 
 import pygame
+import math
 
 class Player_Page:
     def __init__(self):
@@ -7,26 +8,50 @@ class Player_Page:
         self.center = (570, 510)
         self.radius = 150
 
+        self.bar_font = pygame.font.SysFont(None, 44)
+        
         self.title_font = pygame.font.SysFont(None, 64)
-        self.currency_font = pygame.font.SysFont(None, 36)
+        self.currency_font = pygame.font.SysFont(None, 43)
+
+        img = pygame.image.load("assets/planet.png").convert_alpha()
+        self.planet_img = pygame.transform.smoothscale(img, (self.radius * 2, self.radius * 2))
+        self.planet_rect = self.planet_img.get_rect(center=self.center)
 
         pass
 
     def draw_page(self, screen, game):
-        screen.fill((10, 10, 30))
-        
-        Title = self.title_font.render(f"BEYOND EARTH", True, (255, 255, 255))
-        screen.blit(Title, (560 - Title.get_width() // 2, 80))
-                
-        # Draw the circle and score
-        pygame.draw.circle(screen, (80, 140, 255), self.center, self.radius)
-        text = self.currency_font.render(f"Score: {int(game.curency)}", True, (255, 255, 255))
-        screen.blit(text, (560 - text.get_width() // 2, 240))
+
+        cx = 585   # middle of the play area
+
+        # title
+        title = self.title_font.render("BEYOND EARTH", True, (235, 240, 255))
+        title_rect = title.get_rect(center=(cx, 100))
+        pygame.draw.rect(screen, (12, 16, 38), title_rect.inflate(40, 20), border_radius=10)
+        screen.blit(title, title_rect)
+
+        # planet
+        screen.blit(self.planet_img, self.planet_rect)
+
+        # score: halfway between the title and the top of the planet
+        score = self.currency_font.render(f"Score: {int(game.curency)}", True, (235, 240, 255))
+        score_y = (title_rect.bottom + self.planet_rect.top) // 2
+        score_rect = score.get_rect(center=(cx, score_y))
+        pygame.draw.rect(screen, (12, 16, 38), score_rect.inflate(40, 16), border_radius=10)
+        screen.blit(score, score_rect)
+
+        # per second: a fixed gap below the planet
+        rate = self.bar_font.render(f"Per second: {game.idle_rate:.1f}", True, (170, 180, 210))
+        rate_rect = rate.get_rect(center=(cx, self.planet_rect.bottom + 70))
+        pygame.draw.rect(screen, (12, 16, 38), rate_rect.inflate(40, 16), border_radius=10)
+        screen.blit(rate, rate_rect)
     
         pass
 
     def handle_click(self, pos, game):
-        game.curency += game.currency_per_click
-        game.total_clicks += 1
-        game.total_earned += game.currency_per_click
+        mx, my = pos
+        
+        if math.hypot(mx - self.center[0], my - self.center[1]) <= self.radius:
+            game.curency += game.currency_per_click
+            game.total_clicks += 1
+            game.total_earned += game.currency_per_click
 

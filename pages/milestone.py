@@ -15,7 +15,7 @@ class Milestone_Page:
 
     def draw_page(self, screen, game):
 
-        screen.fill((10, 10, 30))
+    
                 
         # Draw the settings text
         achievements_text = self.title_font.render("Milestones", True, (255, 255, 255))

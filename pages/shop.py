@@ -22,8 +22,6 @@ class Shop_Page:
         pass
 
     def draw_page(self, screen, game):
-
-        screen.fill((10, 10, 30))
                               
         upgrades_text = self.title_font.render("Upgrades", True, (255, 255, 255))
         screen.blit(upgrades_text, (600 - upgrades_text.get_width() // 2, 80))

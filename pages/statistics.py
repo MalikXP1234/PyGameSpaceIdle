@@ -14,10 +14,7 @@ class statistics_Page:
             self.stat_cells.append(pygame.Rect(40 + col * 375, 200 + row * 200, 350, 170))
 
     def draw_page(self, screen, game):
-
-
-        screen.fill((10, 10, 30))
-
+        
         # Draw the settings text
         title = self.title_font.render("Statistics", True, (255, 255, 255))
         screen.blit(title, title.get_rect(center=(self.cx, 100)))
