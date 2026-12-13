@@ -19,7 +19,7 @@ Our game design project explores how design choices drive player engagement. To 
 
 - Step 4: Intall the requirments by using the terminal: "pip install -r requirements.txt"
 
-- Step 5: Run "python main.py" in the terminal
+- Step 5: Run the program or do "python main.py" in the terminal
 
 # controls
 
