@@ -1,5 +1,5 @@
 # Challange
-This challenge is related to how game design engage engagement for the player. To solve this challenge, we have proposed on creating a space idle game called "BEYOND EARTH" where you can earn currency and buy upgrades to reach different planets with milestone, account and learn fun facts!
+Our game design project explores how design choices drive player engagement. To solve this challenge, we have proposed on creating a space idle game called "BEYOND EARTH" where you can earn currency and buy upgrades to reach different planets with milestone, account and learn fun facts!
 
 # Requirements
 
@@ -13,11 +13,11 @@ This challenge is related to how game design engage engagement for the player. T
 
 - Step 1: Unzip the repo files in a code editior 
 
-- Step 2: Create a virtual environment by using the termina: "python -m venv .venv"
+- Step 2: Create a virtual environment by using the terminal: "python -m venv .venv"
 
-- Step 3: disable any security: "Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass"
+- Step 3: disable any security by using the terminal: "Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass"
 
-- Step 4: Intall the requirments: "pip install -r requirements.txt"
+- Step 4: Intall the requirments by using the terminal: "pip install -r requirements.txt"
 
 - Step 5: Run "python main.py" in the terminal
 
