@@ -11,17 +11,13 @@ Our game design project explores how design choices drive player engagement. To 
 
 # How to install
 
-- Step 1: Unzip the repo files.
+- Step 1: Unzip the repo files. Make sure you open the folder called: "PyGameSpaceIdle-main" in visual studio code and not BEYOND EARTH
 
-- Step 2: After you unzip the download, you will see two folders with the same name nested inside each other. Do not open the outer folder in Visual Studio Code. Open it first, go into the inner folder with the same name where the code files actually live.
+- Step 2: Check if you have python by using "py --version" in the terminal. (If Python isn't installed, get it from python.org and download newest version)
 
-- Step 3: Create a virtual environment by using the terminal: "python -m venv .venv"
+- Step 3: put "py -m pip install -r requirements.txt" in the terminal to add pygame
 
-- Step 4: disable any security by using the terminal: "Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass"
-
-- Step 5: Intall the requirments by using the terminal: "pip install -r requirements.txt"
-
-- Step 6: Run the program or do "python main.py" in the terminal
+- Step 4: run or put "py main.py" in the terminal
 
 # controls
 
