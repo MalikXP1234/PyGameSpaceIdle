@@ -1,6 +1,8 @@
 # Challange
 Our game design project explores how design choices drive player engagement. To solve this challenge, we have proposed on creating a space idle game called "BEYOND EARTH" where you can earn currency and buy upgrades to reach different planets with milestone, account and learn fun facts!
 
+We have chosen route A for our prototype
+
 # Requirements
 
 - Use code editior that acccetps python (visual studio code)
